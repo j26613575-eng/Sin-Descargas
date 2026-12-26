@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayBrowser — Juegos en tu Navegador</title>
+  <style>
+    :root {
+      --bg-body: #0b0d10;
+      --bg-card: #13171d;
+      --bg-card-hover: #181d25;
+      --bg-pill: #1a2029;
+      --border: #222934;
+      --text-main: #f4f6f9;
+      --text-muted: #8b95a5;
+      --accent: #a78bfa;
+      --accent-glow: rgba(167, 139, 250, 0.15);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior */
+    nav {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+
+    .nav-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-pill);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 5% 2rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-desc {
+      max-width: 600px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      min-width: 260px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Filtros de categoría */
+    .filters-bar {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.5rem 5% 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .filter-pill {
+      background: var(--bg-pill);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-main);
+      border-color: #364152;
+    }
+
+    .filter-pill.active {
+      background: var(--text-main);
+      color: var(--bg-body);
+      border-color: var(--text-main);
+    }
+
+    .filter-count {
+      font-size: 0.75rem;
+      opacity: 0.75;
+    }
+
+    /* Catálogo */
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 5% 3.5rem;
+      flex: 1;
+    }
+
+    .results-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.4rem;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: #3a4659;
+      background: var(--bg-card-hover);
+    }
+
+    .card-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #0d1015;
+    }
+
+    .card-cover svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .game-card:hover .card-cover svg {
+      transform: scale(1.03);
+    }
+
+    .card-content {
+      padding: 1rem 1.15rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-unverified {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .card-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.82rem;
+    }
+
+    .host-domain {
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 72%;
+    }
+
+    .play-label {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .game-card:hover .play-label {
+      color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 5% 3rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    footer h3 {
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#" class="logo">Sin <span>Descargas</span></a>
+    <span class="nav-tag">Directorio WebGL &amp; WASM</span>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-eyebrow">Directorio de juegos en navegador</div>
+    <h1>Haz clic. Carga. <em>Juega.</em></h1>
+    <p class="hero-desc">
+      Una selección curada de títulos completos que funcionan directamente en tu navegador — sin instaladores ni lanzadores. Elige un juego y se abrirá en una pestaña nueva.
+    </p>
+    <div class="hero-controls">
+      <input type="search" class="search-input" id="search-input" placeholder="Buscar juego..." />
+    </div>
+  </section>
+
+  <div class="filters-bar" id="filters-bar"></div>
+
+  <main>
+    <div class="results-info" id="results-info"></div>
+    <section class="games-grid" id="games-grid"></section>
+  </main>
+
+  <footer>
+    <div>
+      <h3>Acerca de este portal</h3>
+      <p>Este sitio es un directorio de enlaces. Los juegos están alojados en servidores de terceros; no alojamos ni somos propietarios de ninguno de ellos y todas las marcas pertenecen a sus respectivos dueños.</p>
+    </div>
+    <div>
+      <h3>Etiquetas</h3>
+      <p><strong>Unverified:</strong> Enlaces externos cuya disponibilidad puede variar; evita descargar archivos ejecutables externos.</p>
+    </div>
+  </footer>
+
+  <script>
+    const PALETAS = {
+      Action:   { bg1: "#2b1257", bg2: "#0d0820", accent: "#c08bff" },
+      Shooter:  { bg1: "#3b0d0d", bg2: "#120708", accent: "#ff5d5d" },
+      Racing:   { bg1: "#0b3550", bg2: "#06121c", accent: "#45c8ff" },
+      Football: { bg1: "#0d3d24", bg2: "#06170e", accent: "#4ee08a" },
+      Sports:   { bg1: "#3d2410", bg2: "#140b05", accent: "#ff8a3d" },
+      Fighting: { bg1: "#4a2a06", bg2: "#170c03", accent: "#ffb547" },
+      RPG:      { bg1: "#3a2d0a", bg2: "#110d04", accent: "#f4d35e" },
+      Platform: { bg1: "#1d2a3a", bg2: "#090d13", accent: "#9fb8d6" }
+    };
+
+    function crearPortadaSVG(titulo, categoria, seed) {
+      const pal = PALETAS[categoria] || PALETAS.Action;
+      const cx = 290 + ((seed * 37) % 125);
+      const cy = 25 + ((seed * 23) % 55);
+      const r1 = 115 + ((seed * 19) % 60);
+      const r2 = (r1 * 0.55).toFixed(1);
+      const badgeLabel = categoria === "Platform" ? "PLATFORM &amp; MORE" : categoria.toUpperCase();
+      const badgeW = categoria === "Platform" ? 142 : Math.max(54, categoria.length * 8.5 + 22);
+      const gradId = "grad-" + seed;
+      const patId = "pat-" + seed;
+
+      const palabras = titulo.toUpperCase().split(" ");
+      let lineas = [];
+      let actual = "";
+      palabras.forEach((p) => {
+        if ((actual + " " + p).trim().length > 15 && actual.length > 0) {
+          lineas.push(actual.trim());
+          actual = p;
+        } else {
+          actual = (actual + " " + p).trim();
+        }
+      });
+      if (actual) lineas.push(actual);
+      if (lineas.length > 3) lineas = [lineas[0], lineas[1], lineas.slice(2).join(" ")];
+
+      const fontSize = lineas.length === 1 ? 42 : (lineas.length === 2 ? 34 : 28);
+      const startY = lineas.length === 1 ? 127 : (lineas.length === 2 ? 106 : 92);
+      const lineStep = fontSize + 4;
+
+      const textSvg = lineas.map((linea, idx) => {
+        const escaped = linea.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return `<text x="28" y="${startY + idx * lineStep}" fill="#fff" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="${fontSize}" letter-spacing="-1">${escaped}</text>`;
+      }).join("");
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 225">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="${pal.bg1}"/>
+            <stop offset="1" stop-color="${pal.bg2}"/>
+          </linearGradient>
+          <pattern id="${patId}" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill="#fff" fill-opacity=".06"/>
+          </pattern>
+        </defs>
+        <rect width="400" height="225" fill="url(#${gradId})"/>
+        <rect width="400" height="225" fill="url(#${patId})"/>
+        <circle cx="${cx}" cy="${cy}" r="${r1}" fill="${pal.accent}" fill-opacity=".14"/>
+        <circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="${pal.accent}" stroke-opacity=".35" stroke-width="2"/>
+        <rect x="28" y="24" width="${badgeW}" height="22" rx="11" fill="${pal.accent}"/>
+        <text x="38" y="39" fill="#0b0d10" font-family="system-ui, sans-serif" font-weight="800" font-size="10.5" letter-spacing=".8">${badgeLabel}</text>
+        ${textSvg}
+        <rect x="28" y="196" width="44" height="4" rx="2" fill="${pal.accent}"/>
+      </svg>`;
+    }
+
+    const JUEGOS = [
+      { titulo: "The Simpsons: Hit & Run", categoria: "Action", tags: ["Action"], host: "shar-wasm.cjoseph.workers.dev", url: "https://shar-wasm.cjoseph.workers.dev/?skipmovie", unverified: false },
+      { titulo: "Resident Evil Outbreak 1 & 2", categoria: "Action", tags: ["Action", "Online"], host: "outbreakweb.com", url: "https://outbreakweb.com/", unverified: true },
+      { titulo: "Meccha Chameleon", categoria: "Action", tags: ["Action", "WASM"], host: "wasm.rip", url: "https://wasm.rip/files/meccha-chameleon/index.html?bgrun=1", unverified: false },
+      { titulo: "GTA III", categoria: "Action", tags: ["Action"], host: "wasm.rip", url: "https://wasm.rip/files/gta3/index.html", unverified: false },
+      { titulo: "GTA V", categoria: "Action", tags: ["Action"], host: "gta.deloskiyt.pl", url: "https://gta.deloskiyt.pl", unverified: true },
+      { titulo: "GTA Vice City", categoria: "Action", tags: ["Action"], host: "joncodeofficial.github.io", url: "https://joncodeofficial.github.io", unverified: false },
+      { titulo: "GTA Vice City (Mobile)", categoria: "Action", tags: ["Action", "Mobile"], host: "gta.rabisco.net", url: "https://gta.rabisco.net", unverified: true },
+      { titulo: "Cyberpunk 2077", categoria: "Action", tags: ["Action"], host: "cyberpunk2077.lol", url: "https://cyberpunk2077.lol", unverified: true },
+      { titulo: "Halo: CE Mobile", categoria: "Shooter", tags: ["Shooter", "Mobile"], host: "hcemobile.com", url: "https://hcemobile.com", unverified: false },
+      { titulo: "Halo Multiplayer", categoria: "Shooter", tags: ["Shooter", "Multiplayer"], host: "nothalo.lol", url: "https://nothalo.lol", unverified: true },
+      { titulo: "Quake", categoria: "Shooter", tags: ["Shooter"], host: "q1.pieter.com", url: "https://q1.pieter.com", unverified: false },
+      { titulo: "Quake II", categoria: "Shooter", tags: ["Shooter"], host: "q2.pieter.com", url: "https://q2.pieter.com", unverified: false },
+      { titulo: "Quake III Arena", categoria: "Shooter", tags: ["Shooter"], host: "q3.pieter.com", url: "https://q3.pieter.com", unverified: false },
+      { titulo: "Return to Castle Wolfenstein", categoria: "Shooter", tags: ["Shooter"], host: "rtcw.pieter.com", url: "https://rtcw.pieter.com", unverified: false },
+      { titulo: "Unreal Tournament", categoria: "Shooter", tags: ["Shooter"], host: "ut.pieter.com", url: "https://ut.pieter.com", unverified: false },
+      { titulo: "Half-Life", categoria: "Shooter", tags: ["Shooter"], host: "pixelsuft.github.io", url: "https://pixelsuft.github.io", unverified: false },
+      { titulo: "Half-Life / CS 1.6 (webXash)", categoria: "Shooter", tags: ["Shooter"], host: "x8bitrain.github.io", url: "https://x8bitrain.github.io", unverified: false },
+      { titulo: "CS Surf", categoria: "Shooter", tags: ["Shooter", "Multiplayer"], host: "surfd.net", url: "https://surfd.net", unverified: false },
+      { titulo: "CS Bhop", categoria: "Shooter", tags: ["Shooter", "Bunnyhop"], host: "bunnyhop.lol", url: "https://bunnyhop.lol", unverified: true },
+      { titulo: "CoD Zombies", categoria: "Shooter", tags: ["Shooter"], host: "zombies.concentric.live", url: "https://zombies.concentric.live", unverified: true },
+      { titulo: "NFS Underground 2", categoria: "Racing", tags: ["Racing"], host: "nfsu2.xyz", url: "https://nfsu2.xyz", unverified: true },
+      { titulo: "NFS Most Wanted", categoria: "Racing", tags: ["Racing"], host: "nfsmwested.lauta.site", url: "https://nfsmwested.lauta.site", unverified: true },
+      { titulo: "Midnight Club 3", categoria: "Racing", tags: ["Racing"], host: "midnighhtclub3.online", url: "https://midnighhtclub3.online", unverified: true },
+      { titulo: "F1 06", categoria: "Racing", tags: ["Racing"], host: "f12006.online", url: "https://f12006.online", unverified: true },
+      { titulo: "Downhill Domination", categoria: "Racing", tags: ["Racing", "Online"], host: "downhilldomination.online", url: "https://downhilldomination.online", unverified: true },
+      { titulo: "FlatOut 2", categoria: "Racing", tags: ["Racing"], host: "dezm0n.itch.io", url: "https://dezm0n.itch.io", unverified: false },
+      { titulo: "TOCA Race Driver 3", categoria: "Racing", tags: ["Racing"], host: "toca3.quepccomprar.com.ar", url: "https://toca3.quepccomprar.com.ar", unverified: true },
+      { titulo: "FIFA 14", categoria: "Football", tags: ["Football"], host: "fifa14.online", url: "https://fifa14.online", unverified: true },
+      { titulo: "FIFA Street 2", categoria: "Football", tags: ["Football"], host: "fifastreet2.fun", url: "https://fifastreet2.fun", unverified: true },
+      { titulo: "PES 6", categoria: "Football", tags: ["Football"], host: "pes6.optijuegos.net", url: "https://pes6.optijuegos.net", unverified: true },
+      { titulo: "PES 2011 (PSP)", categoria: "Football", tags: ["Football", "Spanish"], host: "pes11.optijuegos.net", url: "https://pes11.optijuegos.net", nota: "Pulsa Enter para el botón X.", unverified: true },
+      { titulo: "PES 2014", categoria: "Football", tags: ["Football"], host: "pes14.online", url: "https://pes14.online", unverified: true },
+      { titulo: "NFL Street 2", categoria: "Sports", tags: ["Sports"], host: "nilstreet.playthecombine.com", url: "https://nilstreet.playthecombine.com", unverified: true },
+      { titulo: "Rugby 08", categoria: "Sports", tags: ["Sports"], host: "mitchivin.github.io", url: "https://mitchivin.github.io", unverified: false },
+      { titulo: "Cricket 07", categoria: "Sports", tags: ["Sports"], host: "cricket07.dhaiwat.com", url: "https://cricket07.dhaiwat.com", unverified: true },
+      { titulo: "Virtua Tennis 3", categoria: "Sports", tags: ["Sports", "Online"], host: "vt3.online", url: "https://vt3.online", unverified: true },
+      { titulo: "Tekken 5", categoria: "Fighting", tags: ["Fighting", "Online"], host: "tekken5.online", url: "https://tekken5.online", unverified: true },
+      { titulo: "Tekken: Dark Resurrection", categoria: "Fighting", tags: ["Fighting"], host: "tekken.lauta.site", url: "https://tekken.lauta.site", unverified: true },
+      { titulo: "Mortal Kombat: Armageddon", categoria: "Fighting", tags: ["Fighting"], host: "mka.lauta.site", url: "https://mka.lauta.site", unverified: true },
+      { titulo: "Mortal Kombat: Shaolin Monks", categoria: "Fighting", tags: ["Fighting"], host: "mortalkombatsm.online", url: "https://mortalkombatsm.online", unverified: true },
+      { titulo: "Def Jam: Fight for NY", categoria: "Fighting", tags: ["Fighting"], host: "defjam.lauta.site", url: "https://defjam.lauta.site", unverified: true },
+      { titulo: "DBZ Budokai Tenkaichi 3", categoria: "Fighting", tags: ["Fighting"], host: "dragonballbt3.online", url: "https://dragonballbt3.online", unverified: true },
+      { titulo: "Dragon Ball Z: Budokai", categoria: "Fighting", tags: ["Fighting"], host: "budokai1online.win", url: "https://budokai1online.win", unverified: true },
+      { titulo: "Dragon Ball Z: Budokai 2", categoria: "Fighting", tags: ["Fighting"], host: "budokai2onlline.cc", url: "https://budokai2onlline.cc", unverified: true },
+      { titulo: "Dragon Ball Z: Budokai 3", categoria: "Fighting", tags: ["Fighting"], host: "dragonballbudokai3.online", url: "https://dragonballbudokai3.online", unverified: true },
+      { titulo: "WWE SmackDown vs. Raw 2011", categoria: "Fighting", tags: ["Fighting"], host: "wwe2011.online", url: "https://wwe2011.online", unverified: true },
+      { titulo: "Diablo", categoria: "RPG", tags: ["RPG"], host: "johnimril.github.io", url: "https://johnimril.github.io", unverified: false },
+      { titulo: "MU Online", categoria: "RPG", tags: ["RPG", "Mobile", "MMO"], host: "muveyra.com", url: "https://muveyra.com", unverified: true },
+      { titulo: "Skate 3", categoria: "Platform", tags: ["Platform & more"], host: "skate.aaddpp.lol", url: "https://skate.aaddpp.lol", unverified: true },
+      { titulo: "Hollow Knight: Voidheart Edition", categoria: "Platform", tags: ["Platform & more"], host: "dezm0n.itch.io", url: "https://dezm0n.itch.io", unverified: false },
+      { titulo: "Geometry Dash", categoria: "Platform", tags: ["Platform & more"], host: "gd.lauta.site", url: "https://gd.lauta.site", unverified: true },
+      { titulo: "Silent Hill: Origins", categoria: "Platform", tags: ["Platform & more"], host: "silenthillorigins.zeliaopen.space", url: "https://silenthillorigins.zeliaopen.space", unverified: true },
+      { titulo: "Worms Open Warfare 2", categoria: "Platform", tags: ["Platform & more"], host: "dezm0n.itch.io", url: "https://dezm0n.itch.io", unverified: false }
+    ];
+
+    const CATEGORIAS = [
+      { id: "ALL", label: "Todos" },
+      { id: "Shooter", label: "Shooter" },
+      { id: "Action", label: "Action" },
+      { id: "Racing", label: "Racing" },
+      { id: "Football", label: "Football" },
+      { id: "Sports", label: "Sports" },
+      { id: "Fighting", label: "Fighting" },
+      { id: "RPG", label: "RPG" },
+      { id: "Platform", label: "Platform & more" }
+    ];
+
+    let categoriaActual = "ALL";
+    let busquedaActual = "";
+
+    const filtersBar = document.getElementById("filters-bar");
+    const gamesGrid = document.getElementById("games-grid");
+    const resultsInfo = document.getElementById("results-info");
+    const searchInput = document.getElementById("search-input");
+
+    function renderFilters() {
+      filtersBar.innerHTML = "";
+      CATEGORIAS.forEach((cat) => {
+        const count = cat.id === "ALL"
+          ? JUEGOS.length
+          : JUEGOS.filter((j) => j.categoria === cat.id).length;
+
+        const btn = document.createElement("button");
+        btn.className = "filter-pill" + (categoriaActual === cat.id ? " active" : "");
+        btn.innerHTML = `${cat.label} <span class="filter-count">${count}</span>`;
+        btn.addEventListener("click", () => {
+          categoriaActual = cat.id;
+          renderFilters();
+          renderGames();
+        });
+        filtersBar.appendChild(btn);
+      });
+    }
+
+    function renderGames() {
+      const filtrados = JUEGOS.filter((j) => {
+        const matchCat = categoriaActual === "ALL" || j.categoria === categoriaActual;
+        const matchText = j.titulo.toLowerCase().includes(busquedaActual) ||
+                          j.host.toLowerCase().includes(busquedaActual);
+        return matchCat && matchText;
+      });
+
+      resultsInfo.textContent = `${filtrados.length} ${filtrados.length === 1 ? "juego" : "juegos"}`;
+      gamesGrid.innerHTML = "";
+
+      filtrados.forEach((juego, idx) => {
+        const card = document.createElement("a");
+        card.className = "game-card";
+        card.href = juego.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+
+        const portadaSvg = crearPortadaSVG(juego.titulo, juego.categoria, idx + 1);
+        const tagsHtml = juego.tags.map((t) => `<span class="tag">${t}</span>`).join("");
+        const badgeHtml = juego.unverified ? `<span class="badge-unverified">Unverified</span>` : "";
+        const notaHtml = juego.nota ? `<div class="card-note">${juego.nota}</div>` : "";
+
+        card.innerHTML = `
+          <div class="card-cover">
+            ${portadaSvg}
+          </div>
+          <div class="card-content">
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">${juego.titulo}</h2>
+                ${badgeHtml}
+              </div>
+              <div class="card-tags">${tagsHtml}</div>
+              ${notaHtml}
+            </div>
+            <div class="card-footer">
+              <span class="host-domain">${juego.host}</span>
+              <span class="play-label">Jugar ↗</span>
+            </div>
+          </div>
+        `;
+        gamesGrid.appendChild(card);
+      });
+    }
+
+    searchInput.addEventListener("input", (e) => {
+      busquedaActual = e.target.value.trim().toLowerCase();
+      renderGames();
+    });
+
+    renderFilters();
+    renderGames();
+  </script>
+</body>
+</html>
